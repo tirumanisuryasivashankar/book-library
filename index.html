@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Library UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <link rel="stylesheet" href="style.css">
+
+  </head>
+<body>
+  <div class="background"></div>
+  <div class="container">
+    <h2 class="app-title"><span class="emoji">📚</span> Book Library</h2>
+    <ul id="book-list" class="book-list"></ul>
+    <div class="form-header">
+      <h3>Add New Book</h3>
+      <span class="emoji">✨</span>
+    </div>
+    <form id="book-form" autocomplete="off">
+      <div class="input-wrap">
+        <span class="form-emoji">📖</span>
+        <input type="text" id="title" placeholder="Book Title" required>
+      </div>
+      <div class="input-wrap">
+        <span class="form-emoji">👤</span>
+        <input type="text" id="author" placeholder="Author" required>
+      </div>
+      <div class="input-wrap">
+        <span class="form-emoji">💸</span>
+        <input type="number" id="price" placeholder="Price (e.g. 149.99)" required min="0" step="any">
+      </div>
+      <button type="submit">Add Book</button>
+    </form>
+  </div>
+  <script>
+    function fetchBooks() {
+      fetch('/books')
+        .then(response => response.json())
+        .then(data => {
+          const list = document.getElementById('book-list');
+          list.innerHTML = '';
+          if (data.length === 0) {
+            list.innerHTML = '<li class="empty-list">📭 No books registered yet.</li>';
+            return;
+          }
+          data.forEach(book => {
+            const card = document.createElement('li');
+            card.className = "book-card";
+            card.innerHTML = `
+              <span class="book-icon">📘</span>
+              <span>
+                <span class="book-title">${book.title}</span>
+                <span class="book-meta">by ${book.author}</span>
+                <span class="book-meta book-price">₹${Number(book.price).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+              </span>
+            `;
+            list.appendChild(card);
+          });
+        });
+    }
+
+    document.getElementById('book-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const author = document.getElementById('author').value.trim();
+      const price = document.getElementById('price').value.trim();
+      if(title && author && price){
+        fetch('/books', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({title, author, price})
+        })
+        .then(response => response.json())
+        .then(() => {
+          fetchBooks();
+          this.reset();
+        });
+      }
+    });
+
+    fetchBooks();
+  </script>
+</body>
+</html>
